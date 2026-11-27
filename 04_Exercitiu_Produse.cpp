@@ -114,7 +114,7 @@ public:
 
 	 }
 // get si set pt noteRecenzii - vector dinamic
-	// get si set pt noteRecenzii - vector dinamic
+	
 	float* getnoteRecenzii() {
 		if (this->noteRecenzii != nullptr && this->nrRecenzii > 0) {
 			float* vnoteRecenzii = new float[this->nrRecenzii];
