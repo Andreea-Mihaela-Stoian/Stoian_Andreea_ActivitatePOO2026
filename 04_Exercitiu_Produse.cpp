@@ -74,14 +74,6 @@ public:
 			this->noteRecenzii = nullptr;
 		}
 	}
-//destructor
-	~Produs() {
-		cout << endl << "S-a apelat destructorul!";
-		if (this->noteRecenzii != nullptr) {
-			delete[] this->noteRecenzii;
-		}
-	}
-
 //operator afisare <<
 	friend void operator<<(ostream& out, Produs p) {
 		out << endl << "Cod Produs: " << p.codProdus;
@@ -100,6 +92,14 @@ public:
 		}
 		out << endl;
 	}
+//destructor
+	~Produs() {
+		cout << endl << "S-a apelat destructorul!";
+		if (this->noteRecenzii != nullptr) {
+			delete[] this->noteRecenzii;
+		}
+	}
+
 // get si set pt atribut simplu denumire
 	string getDenumire() {
 		return this->denumire;
