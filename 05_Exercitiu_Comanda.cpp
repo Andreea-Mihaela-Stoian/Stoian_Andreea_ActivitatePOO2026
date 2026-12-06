@@ -72,6 +72,7 @@ public:
 			out << c.preturiProduse[c.nrProduse - 1] << " lei";
 		}
 	}
+	// operator  copiere
 	Comanda(const Comanda& copie) :idComanda(++nrComenzi) {
 		this->numeClient = copie.numeClient;
 		this->status = copie.status;
@@ -88,6 +89,7 @@ public:
 			this->preturiProduse = nullptr;
 		}
 	}
+	// operator =
 	void operator=(const Comanda& copie) {
 		this->numeClient = copie.numeClient;
 		this->status = copie.status;
@@ -110,6 +112,7 @@ public:
 		}
 
 	}
+	// get si set
 	int getnrProduse() {
 		return this->nrProduse;
 	}
@@ -121,12 +124,55 @@ public:
 			throw exception();
 		}
 	}
+
+	// operator cast explicit la float (calculeaza valoarea totala a comenzii)
+	explicit operator float() {
+		float total = 0;
+		for (int i = 0; i < this->nrProduse; i++) {
+			total += this->preturiProduse[i];
+		}
+		return total;
+	}
+
+	// operator -= (elimina ultimul produs din comanda - micsoreaza vectorul dinamic)
+	void operator-=(int nrProduseDeEliminat) {
+		if (nrProduseDeEliminat > 0 && nrProduseDeEliminat <= this->nrProduse) {
+			int dimNoua = this->nrProduse - nrProduseDeEliminat;
+			if (dimNoua == 0) {
+				delete[] this->preturiProduse;
+				this->preturiProduse = nullptr;
+				this->nrProduse = 0;
+			}
+			else {
+				float* copie = new float[dimNoua];
+				for (int i = 0; i < dimNoua; i++) {
+					copie[i] = this->preturiProduse[i];
+				}
+				delete[] this->preturiProduse;
+				this->preturiProduse = copie;
+				this->nrProduse = dimNoua;
+			}
+		}
+		else {
+			throw exception();
+		}
+	}
+
+	// operator preincrementare ++Comanda (avanseaza statusul comenzii)
+	Comanda operator++() {
+		if (this->status == IN_ASTEPTARE) {
+			this->status = LIVRATA;
+		}
+		return *this;
+	}
 };
 int Comanda::nrComenzi = 0;
 
 void main() {
 
 	Comanda comanda1;
+	comanda1.setnrProduse(3);
+	cout << endl << "Nr Produse Comanda 1 modificat: " << comanda1.getnrProduse();
 
 	Comanda comanda2(1, "Bob", LIVRATA, 2, new float[2] {1000, 40});
 
@@ -148,7 +194,14 @@ void main() {
 	cout << comanda1;
 	cout << endl;
 
-	comanda1.setnrProduse(3);
-	cout << endl << "Nr Produse Comanda 1 modificat: " << comanda1.getnrProduse();
+	cout << endl << "Valoare totala Comanda 2: " << float(comanda2) << " lei";
+
+	comanda2 -= 1; // eliminam ultimul produs din comanda
+	cout << "\n--- Comanda 2 dupa eliminarea unui produs (-= 1) ---";
+	cout << comanda2;
+
+	++comanda3; // avansam statusul comenzii
+	cout << "\n--- Comanda 3 dupa ++ ---";
+	cout << comanda3;
 }
 
