@@ -94,6 +94,67 @@ public:
 		}
 		out << endl;
 	}
+// constructor de copiere 
+	Carte(const Carte& copie) :cod(++nrCarti) {
+		this->titlu = copie.titlu;
+		this->gen = copie.gen;
+		this->nrCapitole = copie.nrCapitole;
+		if (copie.nrPaginiCapitole != nullptr) {
+			this->nrPaginiCapitole = new int[this->nrCapitole];
+			for (int i = 0; i < this->nrCapitole; i++) {
+				this->nrPaginiCapitole[i] = copie.nrPaginiCapitole[i];
+			}
+		}
+		else {
+			this->nrPaginiCapitole = nullptr;
+		}
+	}
+
+// operator = de atribuire
+	void operator=(const Carte& copie) {
+		if (this != &copie) {
+			this->titlu = copie.titlu;
+			this->gen = copie.gen;
+			this->nrCapitole = copie.nrCapitole;
+			if (this->nrPaginiCapitole != nullptr) {
+				delete[] this->nrPaginiCapitole;
+				this->nrPaginiCapitole = nullptr;
+			}
+			if (copie.nrPaginiCapitole != nullptr) {
+				this->nrPaginiCapitole = new int[this->nrCapitole];
+				for (int i = 0; i < this->nrCapitole; i++) {
+					this->nrPaginiCapitole[i] = copie.nrPaginiCapitole[i];
+				}
+			}
+			else {
+				this->nrPaginiCapitole = nullptr;
+			}
+		}
+	}
+
+// operator [] (accesare/modificare nr pagini pt un anumit capitol)
+	int& operator[](int index) {
+		if (index >= 0 && index < this->nrCapitole) {
+			return this->nrPaginiCapitole[index];
+		}
+		else {
+			throw exception();
+		}
+	}
+
+// operator cast explicit la int (calculeaza numarul total de pagini al cartii)
+	explicit operator int() {
+		int totalPagini = 0;
+		for (int i = 0; i < this->nrCapitole; i++) {
+			totalPagini += this->nrPaginiCapitole[i];
+		}
+		return totalPagini;
+	}
+
+// operator > (compara doua carti dupa numarul total de pagini)
+	bool operator>(Carte c) {
+		return int(*this) > int(c);
+	}
 };
 int Carte::nrCarti = 0;
 
@@ -125,6 +186,18 @@ int main() {
 	// 5. Afisam carte1 SCHIMBATA (valorile noi setate)
 	cout << endl << "--- Carte 1 dupa modificari ---";
 	cout << carte1;
+
+	// 6. Testare constructor copiere, operator = si operatorii noi
+	Carte carte4 = carte2; // constructor de copiere
+	carte1 = carte3; // operator =
+
+	carte2[0] = 25; // modificam paginile primului capitol
+	cout << endl << "Primul capitol din " << carte2.getTitlu() << " are acum: " << carte2[0] << " pagini.";
+	cout << endl << "Total pagini " << carte2.getTitlu() << ": " << int(carte2) << endl;
+
+	if (carte2 > carte3) {
+		cout << carte2.getTitlu() << " are mai multe pagini decat " << carte3.getTitlu() << endl;
+	}
 
 	delete[] nrPaginiCapitole; // eliberam memoria alocata in main
 	return 0;
