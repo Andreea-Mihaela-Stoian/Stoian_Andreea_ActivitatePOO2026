@@ -136,7 +136,7 @@ public:
 	//operator postincrementare Masina++
 	Masina operator++(int) {
 		Masina copie = *this;
-		if (this->nrRevizii++ > 0)
+		if (this->nrRevizii > 0)
 			this->costRevizii[0] += 50;;
 		return copie;
 	}
@@ -167,6 +167,25 @@ public:
 			out << m.costRevizii[m.nrRevizii - 1];
 		}
 	}
+	// operator += 
+	void operator+=(float costRevizieNoua) {
+		float* copie = new float[this->nrRevizii + 1];
+		for (int i = 0; i < this->nrRevizii; i++) {
+			copie[i] = this->costRevizii[i];
+		}
+		copie[this->nrRevizii] = costRevizieNoua;
+
+		if (this->costRevizii != nullptr) {
+			delete[] this->costRevizii;
+		}
+		this->costRevizii = copie;
+		this->nrRevizii++;
+	}
+
+	// operator < 
+	bool operator<(const Masina& m) {
+		return this->nrRevizii < m.nrRevizii;
+	}
 };
 // initializare variabila statica
 int Masina::NrMasini = 0;
@@ -184,6 +203,15 @@ int main() {
 	++masina2;
 	cout << endl << "Cost total revizii: " << (float)masina2 << " lei" << endl;
 	cout << masina2;
+
+	masina2 += 450;
+
+	if (masina1 < masina2) {
+		cout << endl << masina1.getMarca() << " are mai putine revizii decat " << masina2.getMarca();
+	}
+	else {
+		cout << endl << masina2.getMarca() << " are mai putine revizii decat " << masina1.getMarca();
+	}
 
 	delete[] costRevizii;
 
