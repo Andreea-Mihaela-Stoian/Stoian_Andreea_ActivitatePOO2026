@@ -66,6 +66,71 @@ public:
 		}
 		out << endl;
 	}
+// operator = de atribuire
+	void operator=(const Student& copie) {
+		if (this != &copie) {
+			this->nume = copie.nume;
+			this->NrNote = copie.NrNote;
+			if (this->note != nullptr) {
+				delete[] this->note;
+				this->note = nullptr;
+			}
+			if (copie.note != nullptr) {
+				this->note = new int[this->NrNote];
+				for (int i = 0; i < this->NrNote; i++) {
+					this->note[i] = copie.note[i];
+				}
+			}
+			else {
+				this->note = nullptr;
+			}
+		}
+	}
+
+// operator += (adauga o nota noua in vectorul dinamic note)
+	void operator+=(int notaNoua) {
+		if (notaNoua >= 1 && notaNoua <= 10) {
+			int* copie = new int[this->NrNote + 1];
+			for (int i = 0; i < this->NrNote; i++) {
+				copie[i] = this->note[i];
+			}
+			copie[this->NrNote] = notaNoua;
+
+			if (this->note != nullptr) {
+				delete[] this->note;
+			}
+			this->note = copie;
+			this->NrNote++;
+		}
+		else {
+			throw exception();
+		}
+	}
+
+// operator cast explicit la float (calculeaza media notelor)
+	explicit operator float() {
+		if (this->NrNote == 0) {
+			return 0;
+		}
+		float suma = 0;
+		for (int i = 0; i < this->NrNote; i++) {
+			suma += this->note[i];
+		}
+		return suma / this->NrNote;
+	}
+
+// operator ! (verifica daca studentul este integralist - toate notele >= 5)
+	bool operator!() {
+		if (this->NrNote == 0) {
+			return false;
+		}
+		for (int i = 0; i < this->NrNote; i++) {
+			if (this->note[i] < 5) {
+				return false;
+			}
+		}
+		return true;
+	}
 
 };
 int Student::NrStudenti = 0;
@@ -78,7 +143,7 @@ int main(){
 	Student student3 = student2; // constructor de copiere
 
 	cout << "Numar Studenti: " << Student::NrStudenti << endl;
-	// 2. Afisam obiectele
+// 2. Afisam obiectele
 	cout << endl << "Student 1 ";
 	cout << student1;
 
@@ -87,6 +152,21 @@ int main(){
 
 	cout << endl << "Student 3 ";
 	cout << student3;
+// 3. Testare operator =, +=, cast la float pt medie, !
+	student1 = student2; 
+
+	student2 += 10;
+
+	cout << endl << "Student 2 dupa adaugarea notei 10";
+	cout << student2;
+	cout << "Media studentului 2: " << float(student2) << endl;
+
+	if (!student2) {
+		cout << "Studentul 2 este integralist!" << endl;
+	}
+	else {
+		cout << "Studentul 2 are restante sau nu are note!" << endl;
+	}
 
 	delete[] note; // eliberam memoria alocata pentru vectorul de note
 	
