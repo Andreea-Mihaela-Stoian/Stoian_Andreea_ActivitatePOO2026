@@ -142,6 +142,34 @@ public:
 			throw exception();
 		}
 	}
+	// operator [] (accesare/modificare nota recenzie dupa index)
+	float& operator[](int index) {
+		if (index >= 0 && index < this->nrRecenzii) {
+			return this->noteRecenzii[index];
+		}
+		else {
+			throw exception();
+		}
+	}
+
+	// operator functie () (calculeaza media recenziilor daca s-ar adauga o noua nota)
+	float operator()(float recenzieViitoare) {
+		if (recenzieViitoare >= 1 && recenzieViitoare <= 5) {
+			float suma = recenzieViitoare;
+			for (int i = 0; i < this->nrRecenzii; i++) {
+				suma += this->noteRecenzii[i];
+			}
+			return suma / (this->nrRecenzii + 1);
+		}
+		else {
+			throw exception();
+		}
+	}
+
+	// operator == (verifica daca doua produse sunt din aceeasi categorie si au acelasi nr de recenzii)
+	bool operator==(const Produs& p) {
+		return (this->categorie == p.categorie && this->nrRecenzii == p.nrRecenzii);
+	}
 };
 int Produs::nrProduse = 0;
 
@@ -190,5 +218,15 @@ void main(){
 		cout << note[i] << " ";
 	}
 	cout << endl;
+
+	// test operator [], () si ==
+	produs2[0] = 4.5;
+	cout << endl << "Prima recenzie modificata pt " << produs2.getDenumire() << ": " << produs2[0];
+	cout << endl << "Rating estimat daca mai primeste o nota de 5: " << produs2(5) << endl;
+
+	if (produs2 == produs3) {
+		cout << produs2.getDenumire() << " si " << produs3.getDenumire() << " au aceeasi categorie si acelasi numar de recenzii." << endl;
+	}
+
 	delete[] note;
 }
