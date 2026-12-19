@@ -85,6 +85,27 @@ public:
 		out << endl << "Valoare: " << c.valoare << " RON" << endl;
 		return out;
 	}
+
+	// operator += (majoreaza valoarea contractului cu o suma data)
+	Contract& operator+=(double sumaAdaugata) {
+		if (sumaAdaugata > 0) {
+			this->valoare += sumaAdaugata;
+		}
+		else {
+			throw exception();
+		}
+		return *this;
+	}
+
+	// operator == (verifica daca doua contracte au aceeasi valoare)
+	bool operator==(const Contract& c) const {
+		return this->valoare == c.valoare;
+	}
+
+	// operator cast explicit la double (returneaza valoarea contractului cu TVA 19%)
+	explicit operator double() const {
+		return this->valoare * 1.19;
+	}
 };
 
 // initializare atribut static
@@ -115,5 +136,20 @@ int main() {
 	cout << "\n--- Contract 1 dupa atribuire (c1 = c3) ---";
 	cout << c1;
 
+	// 5. Testare operator +=
+	c2 += 1500.0;
+	cout << "\n--- Contract 2 dupa majorare (+= 1500) ---";
+	cout << c2;
+
+	// 6. Testare operator cast explicit la double (valoare cu TVA 19%)
+	cout << "\nValoare Contract 2 cu TVA: " << double(c2) << " RON" << endl;
+
+	// 7. Testare operator ==
+	if (c1 == c3) {
+		cout << "\nContractul 1 si Contractul 3 au aceeasi valoare." << endl;
+	}
+	else {
+		cout << "\nContractul 1 si Contractul 3 au valori diferite." << endl;
+	}
 	return 0;
 }
