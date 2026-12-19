@@ -123,6 +123,42 @@ public:
 		out << endl;
 		return out;
 	}
+
+	// operator += (inscrie un participant nou in vectorul dinamic participanti)
+	Curs& operator+=(string participantNou) {
+		if (participantNou.length() > 0) {
+			string* copie = new string[this->nrParticipanti + 1];
+			for (int i = 0; i < this->nrParticipanti; i++) {
+				copie[i] = this->participanti[i];
+			}
+			copie[this->nrParticipanti] = participantNou;
+
+			if (this->participanti != nullptr) {
+				delete[] this->participanti;
+			}
+			this->participanti = copie;
+			this->nrParticipanti++;
+		}
+		else {
+			throw exception();
+		}
+		return *this;
+	}
+
+	// operator [] (acceseaza/modifica numele unui participant dupa index)
+	string& operator[](int index) {
+		if (index >= 0 && index < this->nrParticipanti) {
+			return this->participanti[index];
+		}
+		else {
+			throw exception();
+		}
+	}
+
+	// operator ! (verifica daca un curs nu are niciun participant inscris)
+	bool operator!() const {
+		return this->nrParticipanti == 0;
+	}
 };
 
 // initializare atribut static
@@ -155,6 +191,21 @@ int main() {
 	c1 = c1;
 	cout << "\n--- Curs 1 dupa atribuire (c1 = c3) ---";
 	cout << c1;
+
+	// 5. Testare operator +=
+	c2 += "Andrei";
+	cout << "\n--- Curs 2 dupa inscrierea lui Andrei (+=) ---";
+	cout << c2;
+
+	// 6. Testare operator []
+	c2[0] = "Ana-Maria";
+	cout << "\nPrimul participant din Curs 2 modificat: " << c2[0] << endl;
+
+	// 7. Testare operator !
+	Curs c5;
+	if (!c5) {
+		cout << "\nCursul 5 nu are niciun participant inscris." << endl;
+	}
 
 	return 0;
 }
