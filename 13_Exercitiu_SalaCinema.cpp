@@ -98,6 +98,37 @@ public:
 		out << endl;
 		return out;
 	}
+
+	// operator ! (verifica daca sala este complet goala - niciun loc ocupat)
+	bool operator!() const {
+		for (int i = 0; i < this->nrLocuri; i++) {
+			if (this->locuriOcupate[i] == true) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	// operator cast explicit la int (numara cate locuri libere mai sunt)
+	explicit operator int() const {
+		int libere = 0;
+		for (int i = 0; i < this->nrLocuri; i++) {
+			if (!this->locuriOcupate[i]) {
+				libere++;
+			}
+		}
+		return libere;
+	}
+
+	// operator [] (rezerva sau elibereaza un loc dupa index)
+	bool& operator[](int index) {
+		if (index >= 0 && index < this->nrLocuri) {
+			return this->locuriOcupate[index];
+		}
+		else {
+			throw exception();
+		}
+	}
 };
 
 int SalaCinema::nrSali = 0;
@@ -112,6 +143,18 @@ int main() {
 	cout << "--- Sala 1 ---" << s1;
 	cout << "\n--- Sala 2 ---" << s2;
 	cout << "\n--- Sala 3 ---" << s3;
+
+	cout << "\nLocuri libere in Sala 2: " << int(s2) << endl;
+
+	s2[1] = true; // rezervam locul de pe indexul 1
+	cout << "--- Sala 2 dupa rezervarea locului 1 ---" << s2;
+
+	if (!s2) {
+		cout << "\nSala 2 este complet goala." << endl;
+	}
+	else {
+		cout << "\nSala 2 are spectatori." << endl;
+	}
 
 	return 0;
 }
