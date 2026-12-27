@@ -99,6 +99,46 @@ public:
 		out << endl;
 		return out;
 	}
+
+	// operator += (adauga un raft nou cu o cantitate data)
+	StocDepozit& operator+=(int cantitateNoua) {
+		if (cantitateNoua >= 0) {
+			int* copie = new int[this->nrRafturi + 1];
+			for (int i = 0; i < this->nrRafturi; i++) {
+				copie[i] = this->cantitatiPeRaft[i];
+			}
+			copie[this->nrRafturi] = cantitateNoua;
+
+			if (this->cantitatiPeRaft != nullptr) {
+				delete[] this->cantitatiPeRaft;
+			}
+			this->cantitatiPeRaft = copie;
+			this->nrRafturi++;
+		}
+		else {
+			throw exception();
+		}
+		return *this;
+	}
+
+	// operator cast explicit la int (calculeaza stocul total din depozit)
+	explicit operator int() const {
+		int total = 0;
+		for (int i = 0; i < this->nrRafturi; i++) {
+			total += this->cantitatiPeRaft[i];
+		}
+		return total;
+	}
+
+	// operator [] (acceseaza/modifica cantitatea de pe un anumit raft)
+	int& operator[](int index) {
+		if (index >= 0 && index < this->nrRafturi) {
+			return this->cantitatiPeRaft[index];
+		}
+		else {
+			throw exception();
+		}
+	}
 };
 
 int StocDepozit::nrDepozite = 0;
@@ -114,6 +154,13 @@ int main() {
 	cout << "--- Depozit 1 ---" << d1;
 	cout << "\n--- Depozit 2 ---" << d2;
 	cout << "\n--- Depozit 3 ---" << d3;
+
+	d2 += 50;
+	cout << "\n--- Depozit 2 dupa adaugare raft (+= 50) ---" << d2;
+
+	d2[0] = 15;
+	cout << "\nCantitate modificata pe primul raft: " << d2[0] << endl;
+	cout << "Total produse in Depozit 2: " << int(d2) << endl;
 
 	return 0;
 }
