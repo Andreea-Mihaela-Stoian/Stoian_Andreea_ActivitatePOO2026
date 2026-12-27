@@ -99,6 +99,29 @@ public:
 		out << endl;
 		return out;
 	}
+
+	// operator functie () (calculeaza media tranzactiilor daca se adauga o noua tranzactie)
+	double operator()(double tranzactieNoua) const {
+		double suma = tranzactieNoua;
+		for (int i = 0; i < this->nrTranzactii; i++) {
+			suma += this->valoriTranzactii[i];
+		}
+		return suma / (this->nrTranzactii + 1);
+	}
+
+	// operator cast explicit la double (valoarea totala a portofoliului)
+	explicit operator double() const {
+		double total = 0.0;
+		for (int i = 0; i < this->nrTranzactii; i++) {
+			total += this->valoriTranzactii[i];
+		}
+		return total;
+	}
+
+	// operator > (compara doua portofolii dupa valoarea totala)
+	bool operator>(const Portofoliu& p) const {
+		return double(*this) > double(p);
+	}
 };
 
 int Portofoliu::nrPortofolii = 0;
@@ -113,6 +136,16 @@ int main() {
 	cout << "--- Portofoliu 1 ---" << p1;
 	cout << "\n--- Portofoliu 2 ---" << p2;
 	cout << "\n--- Portofoliu 3 ---" << p3;
+
+	cout << "\nValoare totala Portofoliu 2: " << double(p2) << " EUR" << endl;
+	cout << "Media estimata daca mai adaugam 1000 EUR: " << p2(1000.0) << " EUR" << endl;
+
+	double t2[2] = { 500.0, 600.0 };
+	Portofoliu p4("Mihai Ion", 2, t2);
+	cout << "\n--- Portofoliu 4 ---" << p4;
+	if (p2 > p4) {
+		cout << "\nPortofoliul 2 are o valoare totala mai mare decat Portofoliul 4." << endl;
+	}
 
 	return 0;
 }
