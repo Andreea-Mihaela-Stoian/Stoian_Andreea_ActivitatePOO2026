@@ -1,2 +1,0 @@
-1 Model3 38000 510 Tesla SUA
-2 Spring 19000 230 Dacia Romania

@@ -367,3 +367,5 @@ FodyWeavers.xsd
 *.vcxproj.user
 x64/
 .vs/
+*.txt
+*.bin
