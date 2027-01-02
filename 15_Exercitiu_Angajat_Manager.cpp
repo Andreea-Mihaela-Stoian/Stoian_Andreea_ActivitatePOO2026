@@ -138,6 +138,61 @@ public:
 	bool operator<(const Manager& m) const {
 		return this->salariu < m.salariu;
 	}
+
+	// serializare binara (salvare in fisier .bin)
+	void serializareBinara(ofstream& fout) const {
+		fout.write(reinterpret_cast<const char*>(&this->marca), sizeof(this->marca));
+
+		int lungimeNume = (int)this->nume.size();
+		fout.write(reinterpret_cast<const char*>(&lungimeNume), sizeof(lungimeNume));
+		fout.write(this->nume.c_str(), sizeof(char) * lungimeNume);
+
+		fout.write(reinterpret_cast<const char*>(&this->salariu), sizeof(this->salariu));
+		fout.write(reinterpret_cast<const char*>(&this->bonusConducere), sizeof(this->bonusConducere));
+
+		int lungimeDep = (int)this->departament.getDenumire().size();
+		fout.write(reinterpret_cast<const char*>(&lungimeDep), sizeof(lungimeDep));
+		fout.write(this->departament.getDenumire().c_str(), sizeof(char) * lungimeDep);
+
+		int lungimeOras = (int)this->departament.getOras().size();
+		fout.write(reinterpret_cast<const char*>(&lungimeOras), sizeof(lungimeOras));
+		fout.write(this->departament.getOras().c_str(), sizeof(char) * lungimeOras);
+	}
+
+	// deserializare binara (citire din fisier .bin)
+	void deserializareBinara(ifstream& fin) {
+		int marca;
+		int lungimeNume;
+		string nume;
+		float salariu;
+		float bonusConducere;
+		int lungimeDep;
+		string dep;
+		int lungimeOras;
+		string oras;
+
+		fin.read(reinterpret_cast<char*>(&marca), sizeof(marca));
+
+		fin.read(reinterpret_cast<char*>(&lungimeNume), sizeof(lungimeNume));
+		nume.resize(lungimeNume);
+		fin.read(reinterpret_cast<char*>(&nume[0]), sizeof(char) * lungimeNume);
+
+		fin.read(reinterpret_cast<char*>(&salariu), sizeof(salariu));
+		fin.read(reinterpret_cast<char*>(&bonusConducere), sizeof(bonusConducere));
+
+		fin.read(reinterpret_cast<char*>(&lungimeDep), sizeof(lungimeDep));
+		dep.resize(lungimeDep);
+		fin.read(reinterpret_cast<char*>(&dep[0]), sizeof(char) * lungimeDep);
+
+		fin.read(reinterpret_cast<char*>(&lungimeOras), sizeof(lungimeOras));
+		oras.resize(lungimeOras);
+		fin.read(reinterpret_cast<char*>(&oras[0]), sizeof(char) * lungimeOras);
+
+		if (fin) {
+			Manager copie(marca, nume, salariu, bonusConducere, dep, oras);
+			*this = copie;
+		}
+	}
 };
 
 int main() {
@@ -157,6 +212,44 @@ int main() {
 		cout << "\n--- Manager 3 ---";
 		m3.afisare();
 		cout << endl;
+
+		// scriere in fisier binar
+		ofstream foutBinar("manageri.bin", ios::binary);
+		if (!foutBinar.is_open()) {
+			throw ExceptieCustom("Nu s-a putut deschide fisierul binar pentru scriere.");
+		}
+		m1.serializareBinara(foutBinar);
+		m2.serializareBinara(foutBinar);
+		m3.serializareBinara(foutBinar);
+		foutBinar.close();
+
+		// citire din fisier binar
+		ifstream finBinar("manageri.bin", ios::binary);
+		if (!finBinar.is_open()) {
+			throw ExceptieCustom("Nu s-a putut deschide fisierul binar pentru citire.");
+		}
+
+		Manager managerCitit;
+		cout << "\n--- Manageri cititi din fisier binar ---";
+		while (finBinar.peek() != EOF) {
+			managerCitit.deserializareBinara(finBinar);
+			if (!finBinar) break;
+			managerCitit.afisare();
+			cout << endl;
+		}
+		finBinar.close();
+
+		// sortare automata cu STL set (pe baza operatorului <)
+		set<Manager> setManageri;
+		setManageri.insert(m1);
+		setManageri.insert(m2);
+		setManageri.insert(m3);
+
+		cout << "\n--- Manageri sortati dupa salariu (std::set) ---";
+		for (Manager m : setManageri) {
+			m.afisare();
+			cout << endl;
+		}
 	}
 	catch (const ExceptieCustom& ex) {
 		cout << endl << "Eroare: " << ex.what() << endl;
