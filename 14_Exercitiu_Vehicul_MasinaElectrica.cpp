@@ -129,16 +129,44 @@ public:
 		}
 		return *this;
 	}
+
+	// operator << pentru scriere in fisier text
+	friend ofstream& operator<<(ofstream& fout, const MasinaElectrica& m) {
+		fout << m.id << " " << m.model << " " << m.pret
+			<< " " << m.autonomieKm << " " << m.producator.getNume()
+			<< " " << m.producator.getTara() << endl;
+		return fout;
+	}
+
+	// operator >> pentru citire din fisier text
+	friend ifstream& operator>>(ifstream& fin, MasinaElectrica& m) {
+		int id;
+		string model;
+		float pret;
+		float autonomieKm;
+		string numeProd;
+		string taraProd;
+
+		if (fin >> id >> model >> pret >> autonomieKm >> numeProd >> taraProd) {
+			MasinaElectrica copie(id, model, pret, autonomieKm, numeProd, taraProd);
+			m = copie;
+		}
+		return fin;
+	}
 };
 
 int main() {
+	// bloc try pentru capturarea eventualelor exceptii aruncate in constructori
 	try {
+		
 		MasinaElectrica m1(1, "Model3", 38000, 510, "Tesla", "SUA");
 		MasinaElectrica m2(2, "Spring", 19000, 230, "Dacia", "Romania");
+		
 		MasinaElectrica m3;
 
 		m3 = m1;
 
+		// afisare obiecte folosind metoda virtuala suprascrisa
 		cout << "--- Masina 1 ---";
 		m1.afisare();
 		cout << endl;
@@ -150,7 +178,32 @@ int main() {
 		cout << "\n--- Masina 3 (copie m1) ---";
 		m3.afisare();
 		cout << endl;
+
+
+		// scriere in fisier text
+		ofstream fout("masini.txt");
+		if (!fout.is_open()) {
+			throw ExceptieCustom("Nu s-a putut deschide fisierul pentru scriere.");
+		}
+		fout << m1 << m2; //eroare aici 
+		fout.close();
+
+		// citire din fisier text
+		ifstream fin("masini.txt");
+		if (!fin.is_open()) {
+			throw ExceptieCustom("Nu s-a putut deschide fisierul pentru citire.");
+		}
+
+		MasinaElectrica masinaCitita;
+		cout << "\n--- Masini citite din fisier text ---";
+		while (fin >> masinaCitita) {
+			masinaCitita.afisare();
+			cout << endl;
+		}
+		fin.close();
+
 	}
+	// prindere si afisare exceptie custom
 	catch (const ExceptieCustom& ex) {
 		cout << endl << "Eroare: " << ex.what() << endl;
 	}
